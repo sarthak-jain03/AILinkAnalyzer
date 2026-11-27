@@ -1,7 +1,9 @@
-# AI-Powered Website Link Analysis API
+# AI-Powered Website Link Analyzer
 
-A FastAPI application that analyzes a given website URL, extracts its content, and generates business, competitor, SEO, search query, and target audience insights using an LLM.
+An application that analyzes a given website URL, extracts its content, and generates business, competitor, SEO, search query, and target audience insights using an LLM.
 
+## Live Link: https://ai-link-analyzer.vercel.app/
+## API Documentation: https://ai-link-analyzer.vercel.app/docs
 ## Features
 
 - **Website Content Extraction**: Fetches and parses website HTML using `httpx` and `BeautifulSoup`, extracting headings, body text, and metadata while filtering out boilerplate and script tags.
