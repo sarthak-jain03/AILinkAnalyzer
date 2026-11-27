@@ -8,7 +8,7 @@ from app.schemas import (
     Analysis, Brand, LinkAnalysisResponse, Metadata, SearchQuery,
     SEOImprovements, Service, TargetAudience, Usage,
 )
-from app.services.competitor_service import build_competitor_analysis
+from app.services.competitor_service import build_competitor_analysis, to_list
 from app.services.llm_service import call_llm
 from app.services.website_extractor import SiteContent, extract_website
 from app.utils.validators import validate_url
@@ -26,7 +26,8 @@ PLATFORM_MAP = {
 
 def _fix_platforms(platforms: list) -> list[str]:
     result = []
-    for p in platforms:
+    items = to_list(platforms) if isinstance(platforms, (list, str)) else []
+    for p in items:
         mapped = PLATFORM_MAP.get(str(p).strip().lower())
         if mapped and mapped not in result:
             result.append(mapped)
@@ -36,65 +37,73 @@ def _fix_platforms(platforms: list) -> list[str]:
 def _assemble(url: str, content: SiteContent, llm_data: dict, llm_meta: dict) -> LinkAnalysisResponse:
     brand_data = llm_data.get("brand", {})
     brand = Brand(
-        name=brand_data.get("name", "Unknown"),
-        category=brand_data.get("category", ""),
-        summary=brand_data.get("summary", ""),
+        name=str(brand_data.get("name", "Unknown")),
+        category=str(brand_data.get("category", "")),
+        summary=str(brand_data.get("summary", "")),
     )
 
     all_text = " ".join(" ".join(p.text_lines) for p in content.pages)
     ca = llm_data.get("competitor_analysis", {})
     comp_analysis = build_competitor_analysis(ca, brand.name, all_text)
 
-    raw_queries = llm_data.get("target_search_queries", [])[:5]
-    queries = [
-        SearchQuery(
-            query=q.get("query", ""),
-            platforms=_fix_platforms(q.get("platforms", [])),
-            intent=q.get("intent", ""),
-            business_relevance=q.get("business_relevance", ""),
-            target_audience=q.get("target_audience", ""),
-        )
-        for q in raw_queries
-    ]
+    raw_queries = llm_data.get("target_search_queries", [])
+    if isinstance(raw_queries, list):
+        queries = [
+            SearchQuery(
+                query=str(q.get("query", "")),
+                platforms=_fix_platforms(q.get("platforms", [])),
+                intent=str(q.get("intent", "")),
+                business_relevance=str(q.get("business_relevance", "")),
+                target_audience=str(q.get("target_audience", "")),
+            )
+            for q in raw_queries[:5]
+        ]
+    else:
+        queries = []
 
     seo = llm_data.get("seo_improvements", {})
+    supp_content = seo.get("supporting_content", [])
     seo_out = SEOImprovements(
-        primary_keyword=seo.get("primary_keyword", ""),
-        secondary_keywords=seo.get("secondary_keywords", []),
-        long_tail_keywords=seo.get("long_tail_keywords", []),
-        business_keywords=seo.get("business_keywords", []),
-        recommended_title=seo.get("recommended_title", ""),
-        title_structure=seo.get("title_structure", ""),
-        meta_description=seo.get("meta_description", ""),
-        issues_found=seo.get("issues_found", []),
-        supporting_content=seo.get("supporting_content", []),
+        primary_keyword=str(seo.get("primary_keyword", "")),
+        secondary_keywords=to_list(seo.get("secondary_keywords", [])),
+        long_tail_keywords=to_list(seo.get("long_tail_keywords", [])),
+        business_keywords=to_list(seo.get("business_keywords", [])),
+        recommended_title=str(seo.get("recommended_title", "")),
+        title_structure=str(seo.get("title_structure", "")),
+        meta_description=str(seo.get("meta_description", "")),
+        issues_found=to_list(seo.get("issues_found", [])),
+        supporting_content=supp_content if isinstance(supp_content, list) else [],
     )
 
-    raw_services = llm_data.get("top_services", [])[:5]
-    services = [
-        Service(
-            name=s.get("name", ""),
-            description=s.get("description", ""),
-            target_industry=s.get("target_industry", ""),
-            target_customer=s.get("target_customer", ""),
-            main_benefit=s.get("main_benefit", ""),
-            source=s.get("source", "inferred"),
-        )
-        for s in raw_services
-    ]
+    raw_services = llm_data.get("top_services", [])
+    if isinstance(raw_services, list):
+        services = [
+            Service(
+                name=str(s.get("name", "")),
+                description=str(s.get("description", "")),
+                target_industry=str(s.get("target_industry", "")),
+                target_customer=str(s.get("target_customer", "")),
+                main_benefit=str(s.get("main_benefit", "")),
+                source=str(s.get("source", "inferred")),
+            )
+            for s in raw_services[:5]
+        ]
+    else:
+        services = []
 
     ta = llm_data.get("target_audience", {})
+    rec_segments = ta.get("recommended_segments", [])
     audience = TargetAudience(
-        primary_audience=ta.get("primary_audience", []),
-        secondary_audience=ta.get("secondary_audience", []),
-        industries=ta.get("industries", []),
-        business_types=ta.get("business_types", []),
-        customer_profiles=ta.get("customer_profiles", []),
-        geographic_focus=ta.get("geographic_focus", "Not specified"),
-        customer_needs=ta.get("customer_needs", []),
-        customer_challenges=ta.get("customer_challenges", []),
-        interests=ta.get("interests", []),
-        recommended_segments=ta.get("recommended_segments", []),
+        primary_audience=to_list(ta.get("primary_audience", [])),
+        secondary_audience=to_list(ta.get("secondary_audience", [])),
+        industries=to_list(ta.get("industries", [])),
+        business_types=to_list(ta.get("business_types", [])),
+        customer_profiles=to_list(ta.get("customer_profiles", [])),
+        geographic_focus=str(ta.get("geographic_focus", "Not specified")),
+        customer_needs=to_list(ta.get("customer_needs", [])),
+        customer_challenges=to_list(ta.get("customer_challenges", [])),
+        interests=to_list(ta.get("interests", [])),
+        recommended_segments=rec_segments if isinstance(rec_segments, list) else [],
     )
 
     return LinkAnalysisResponse(

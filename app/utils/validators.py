@@ -12,6 +12,7 @@ BLOCKED_HOSTS = {"localhost", "metadata.google.internal", "metadata"}
 BLOCKED_SUFFIXES = (".localhost", ".local", ".internal", ".lan")
 
 
+
 def normalize_url(raw: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
         raise InvalidURLError("URL must be a non-empty string.")
