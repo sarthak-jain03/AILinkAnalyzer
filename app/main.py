@@ -50,280 +50,325 @@ HTML_PAGE = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Website Link Analysis</title>
+    <title>Website Link Analysis</title>
     <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --tag-bg: #f1f5f9;
+            --tag-text: #334155;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #e2e8f0; line-height: 1.5; padding-bottom: 60px; }
-        .container { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
-        
-        .header { text-align: center; margin-bottom: 32px; }
-        .header h1 { font-size: 28px; color: #f8fafc; font-weight: 700; margin-bottom: 8px; }
-        .header p { color: #94a3b8; font-size: 14px; }
-        .header a { color: #38bdf8; text-decoration: none; font-size: 13px; margin-left: 8px; }
-        .header a:hover { text-decoration: underline; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text-main); line-height: 1.5; padding: 32px 16px 64px; }
+        .wrapper { max-width: 960px; margin: 0 auto; }
 
-        .search-card { background: #131b2e; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
-        .input-row { display: flex; gap: 10px; }
-        .input-row input { flex: 1; padding: 13px 16px; border-radius: 8px; border: 1px solid #334155; background: #0b0f19; color: #f8fafc; font-size: 15px; outline: none; }
-        .input-row input:focus { border-color: #38bdf8; }
-        .input-row button { padding: 13px 28px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        .input-row button:hover { background: #1d4ed8; }
-        .input-row button:disabled { background: #475569; cursor: not-allowed; }
+        header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+        header h1 { font-size: 22px; font-weight: 600; color: var(--text-main); }
+        header .meta-links a { font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 500; }
+        header .meta-links a:hover { text-decoration: underline; }
 
-        .examples { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 12px; color: #64748b; flex-wrap: wrap; }
-        .example-chip { background: #1e293b; color: #94a3b8; padding: 3px 10px; border-radius: 20px; cursor: pointer; }
-        .example-chip:hover { color: #38bdf8; }
+        .search-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 24px; }
+        .input-group { display: flex; gap: 8px; }
+        .input-group input { flex: 1; padding: 10px 14px; font-size: 14px; border: 1px solid var(--border); border-radius: 4px; outline: none; background: #fff; color: var(--text-main); }
+        .input-group input:focus { border-color: var(--primary); }
+        .input-group button { padding: 10px 22px; font-size: 14px; font-weight: 500; background: var(--primary); color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        .input-group button:hover { background: var(--primary-hover); }
+        .input-group button:disabled { background: #94a3b8; cursor: not-allowed; }
 
-        .status-box { display: none; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-size: 14px; }
-        .status-error { background: #450a0a; border: 1px solid #991b1b; color: #fca5a5; }
-        .status-loading { background: #131b2e; border: 1px solid #1e293b; color: #94a3b8; }
-        .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .quick-links { margin-top: 10px; font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; }
+        .quick-btn { background: none; border: none; padding: 0; color: var(--primary); cursor: pointer; font-size: 12px; }
+        .quick-btn:hover { text-decoration: underline; }
 
-        .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
-        .card h2 { font-size: 18px; color: #38bdf8; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-        .brand-name { font-size: 24px; color: #f8fafc; font-weight: 700; }
-        .brand-meta { color: #38bdf8; font-size: 13px; font-weight: 600; text-transform: uppercase; margin: 4px 0 10px; }
-        .brand-summary { color: #cbd5e1; font-size: 14px; }
+        .alert { display: none; padding: 12px 16px; border-radius: 4px; font-size: 13px; margin-bottom: 20px; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .alert-loading { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th { text-align: left; padding: 10px; color: #94a3b8; border-bottom: 1px solid #1e293b; font-weight: 600; }
-        td { padding: 10px; color: #cbd5e1; border-bottom: 1px solid #182235; }
-        tr:hover td { background: #162036; }
+        .section-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 20px; }
+        .section-box h2 { font-size: 16px; font-weight: 600; color: var(--text-main); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .section-box h3 { font-size: 14px; font-weight: 600; color: var(--text-muted); margin: 16px 0 8px; }
 
-        .tag { display: inline-block; padding: 3px 9px; border-radius: 14px; font-size: 11px; font-weight: 500; margin: 2px 4px 2px 0; background: #1e293b; color: #cbd5e1; }
-        .tag-blue { background: #0c4a6e; color: #7dd3fc; }
-        .tag-green { background: #064e3b; color: #6ee7b7; }
-        .tag-purple { background: #4a044e; color: #f0abfc; }
-        
-        .kv-block { background: #0b0f19; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-        .kv-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
-        .kv-value { color: #f8fafc; font-size: 14px; }
+        .brand-header { margin-bottom: 14px; }
+        .brand-title { font-size: 20px; font-weight: 600; color: var(--text-main); }
+        .brand-category { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin: 2px 0 6px; }
+        .brand-desc { font-size: 14px; color: #334155; }
 
-        .meta-footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 24px; }
-        #results { display: none; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+        th { text-align: left; padding: 8px 10px; background: #f8fafc; color: #475569; font-weight: 600; border: 1px solid var(--border); }
+        td { padding: 8px 10px; border: 1px solid var(--border); color: #334155; vertical-align: top; }
+        tr:nth-child(even) td { background: #fafbfc; }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 500; background: var(--tag-bg); color: var(--tag-text); margin: 2px 2px; }
+        .badge-verified { background: #dcfce7; color: #15803d; }
+        .badge-platform { background: #e0f2fe; color: #0369a1; }
+
+        .field-group { margin-bottom: 12px; }
+        .field-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+        .field-val { font-size: 13px; color: var(--text-main); }
+
+        .footer-info { font-size: 12px; color: var(--text-muted); text-align: right; margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--border); }
+        #outputArea { display: none; }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="header">
-        <h1>AI Website Link Analysis</h1>
-        <p>Extract and analyze competitor, SEO, search query, and audience insights <a href="/docs" target="_blank">API Docs &rarr;</a></p>
+<div class="wrapper">
+    <header>
+        <div>
+            <h1>Website Link Analysis</h1>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Extract business, competitor, SEO, and audience insights from any URL</p>
+        </div>
+        <div class="meta-links">
+            <a href="/docs" target="_blank">Swagger Docs</a>
+        </div>
+    </header>
+
+    <div class="search-panel">
+        <div class="input-group">
+            <input type="text" id="targetUrl" placeholder="https://example.com" />
+            <button id="analyzeBtn" onclick="runAnalysis()">Run Analysis</button>
+        </div>
+        <div class="quick-links">
+            <span>Examples:</span>
+            <button class="quick-btn" onclick="fillAndRun('https://stripe.com')">stripe.com</button>
+            <span>&middot;</span>
+            <button class="quick-btn" onclick="fillAndRun('https://basecamp.com')">basecamp.com</button>
+            <span>&middot;</span>
+            <button class="quick-btn" onclick="fillAndRun('https://shopify.com')">shopify.com</button>
+        </div>
     </div>
 
-    <div class="search-card">
-        <div class="input-row">
-            <input type="text" id="urlInput" placeholder="https://example.com" />
-            <button id="runBtn" onclick="analyze()">Analyze</button>
-        </div>
-        <div class="examples">
-            <span>Try:</span>
-            <span class="example-chip" onclick="setExample('https://shopify.com')">shopify.com</span>
-            <span class="example-chip" onclick="setExample('https://stripe.com')">stripe.com</span>
-            <span class="example-chip" onclick="setExample('https://basecamp.com')">basecamp.com</span>
-        </div>
-    </div>
+    <div id="statusAlert" class="alert"></div>
 
-    <div id="statusBox" class="status-box"></div>
-
-    <div id="results">
-        <div class="card" id="brandCard"></div>
-        <div class="card" id="competitorCard"></div>
-        <div class="card" id="queriesCard"></div>
-        <div class="card" id="seoCard"></div>
-        <div class="card" id="servicesCard"></div>
-        <div class="card" id="audienceCard"></div>
-        <div class="meta-footer" id="metaFooter"></div>
+    <div id="outputArea">
+        <div class="section-box" id="brandSection"></div>
+        <div class="section-box" id="competitorSection"></div>
+        <div class="section-box" id="queriesSection"></div>
+        <div class="section-box" id="seoSection"></div>
+        <div class="section-box" id="servicesSection"></div>
+        <div class="section-box" id="audienceSection"></div>
+        <div class="footer-info" id="statsFooter"></div>
     </div>
 </div>
 
 <script>
-    const input = document.getElementById('urlInput');
-    const runBtn = document.getElementById('runBtn');
-    const statusBox = document.getElementById('statusBox');
-    const results = document.getElementById('results');
+    const input = document.getElementById('targetUrl');
+    const btn = document.getElementById('analyzeBtn');
+    const alertBox = document.getElementById('statusAlert');
+    const output = document.getElementById('outputArea');
 
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') analyze(); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') runAnalysis(); });
 
-    function setExample(url) {
+    function fillAndRun(url) {
         input.value = url;
-        analyze();
+        runAnalysis();
     }
 
-    async function analyze() {
+    async function runAnalysis() {
         const url = input.value.trim();
         if (!url) return;
 
-        runBtn.disabled = true;
-        statusBox.className = 'status-box status-loading';
-        statusBox.style.display = 'block';
-        statusBox.innerHTML = '<span class="spinner"></span> Fetching and analyzing website content...';
-        results.style.display = 'none';
+        btn.disabled = true;
+        alertBox.className = 'alert alert-loading';
+        alertBox.style.display = 'block';
+        alertBox.textContent = 'Extracting and analyzing website content...';
+        output.style.display = 'none';
 
         try {
-            const res = await fetch('/link-analysis', {
+            const resp = await fetch('/link-analysis', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url })
             });
-            const data = await res.json();
+            const data = await resp.json();
 
-            if (!res.ok || !data.success) {
-                const msg = data.error?.message || 'Analysis failed. Please check the URL and try again.';
-                statusBox.className = 'status-box status-error';
-                statusBox.textContent = msg;
+            if (!resp.ok || !data.success) {
+                alertBox.className = 'alert alert-error';
+                alertBox.textContent = data.error?.message || 'Error occurred during analysis.';
                 return;
             }
 
-            statusBox.style.display = 'none';
-            renderResults(data);
+            alertBox.style.display = 'none';
+            renderAnalysis(data);
         } catch (err) {
-            statusBox.className = 'status-box status-error';
-            statusBox.textContent = 'Network error: ' + err.message;
+            alertBox.className = 'alert alert-error';
+            alertBox.textContent = 'Connection error: ' + err.message;
         } finally {
-            runBtn.disabled = false;
+            btn.disabled = false;
         }
     }
 
-    function esc(s) {
-        if (!s) return '';
-        const d = document.createElement('div');
-        d.textContent = String(s);
-        return d.innerHTML;
+    function clean(str) {
+        if (!str) return '';
+        const el = document.createElement('div');
+        el.textContent = String(str);
+        return el.innerHTML;
     }
 
-    function renderResults(data) {
+    function renderAnalysis(data) {
         const a = data.analysis;
 
         // Brand
-        document.getElementById('brandCard').innerHTML = `
-            <div class="brand-name">${esc(data.brand.name)}</div>
-            <div class="brand-meta">${esc(data.brand.category)}</div>
-            <div class="brand-summary">${esc(data.brand.summary)}</div>
+        document.getElementById('brandSection').innerHTML = `
+            <div class="brand-header">
+                <div class="brand-title">${clean(data.brand.name)}</div>
+                <div class="brand-category">${clean(data.brand.category)}</div>
+                <div class="brand-desc">${clean(data.brand.summary)}</div>
+            </div>
         `;
 
-        // Competitors
+        // Section 1: Competitors
         const ca = a.competitor_analysis;
         let compRows = (ca.competitors || []).map(c => `
             <tr>
-                <td><strong>${esc(c.name)}</strong><br><span class="tag ${c.source==='mentioned_on_website'?'tag-green':'tag-blue'}">${esc(c.source)}</span></td>
-                <td>${esc(c.main_service)}</td>
-                <td>${esc(c.target_market)}</td>
-                <td>${esc(c.key_strength)}</td>
-                <td>${esc(c.opportunity_vs_competitor)}</td>
+                <td><strong>${clean(c.name)}</strong></td>
+                <td>${clean(c.main_service)}</td>
+                <td>${clean(c.target_market)}</td>
+                <td>${clean(c.key_strength)}</td>
+                <td>${clean(c.opportunity_vs_competitor)}</td>
+                <td><span class="badge ${c.source==='mentioned_on_website'?'badge-verified':''}">${clean(c.source)}</span></td>
             </tr>
         `).join('');
 
-        let compTableRows = (ca.comparison_table || []).map(r => `
+        let compTable = (ca.comparison_table || []).map(r => `
             <tr>
-                <td><strong>${esc(r.attribute)}</strong></td>
-                <td>${esc(r.your_brand)}</td>
-                <td>${Object.entries(r.competitors || {}).map(([k,v]) => `<strong>${esc(k)}</strong>: ${esc(v)}`).join('<br>')}</td>
+                <td><strong>${clean(r.attribute)}</strong></td>
+                <td>${clean(r.your_brand)}</td>
+                <td>${Object.entries(r.competitors || {}).map(([k,v]) => `<strong>${clean(k)}</strong>: ${clean(v)}`).join('<br>')}</td>
             </tr>
         `).join('');
 
-        document.getElementById('competitorCard').innerHTML = `
-            <h2>🏢 Section 1: Competitor vs Brand Analysis</h2>
-            <p style="color:#94a3b8;font-size:13px;margin-bottom:12px">${esc(ca.brand_overview)}</p>
+        document.getElementById('competitorSection').innerHTML = `
+            <h2>1. Competitor Analysis</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">${clean(ca.brand_overview)}</p>
             <table>
-                <tr><th>Competitor</th><th>Main Service</th><th>Target Market</th><th>Key Strength</th><th>Opportunity</th></tr>
-                ${compRows}
+                <thead>
+                    <tr><th>Competitor</th><th>Main Service</th><th>Target Market</th><th>Key Strength</th><th>Opportunity</th><th>Source</th></tr>
+                </thead>
+                <tbody>${compRows}</tbody>
             </table>
-            ${compTableRows ? `
-            <h3 style="font-size:14px;color:#94a3b8;margin-top:20px;margin-bottom:8px">Comparison Table</h3>
-            <table>
-                <tr><th>Attribute</th><th>Your Brand</th><th>Competitors</th></tr>
-                ${compTableRows}
-            </table>` : ''}
+            ${compTable ? `
+                <h3>Comparison Table</h3>
+                <table>
+                    <thead><tr><th>Attribute</th><th>Your Brand</th><th>Competitors</th></tr></thead>
+                    <tbody>${compTable}</tbody>
+                </table>
+            ` : ''}
         `;
 
-        // Search Queries
+        // Section 2: Search Queries
         let queryRows = (a.target_search_queries || []).map(q => {
-            const badges = (q.platforms || []).map(p => `<span class="tag tag-blue">${esc(p)}</span>`).join('');
-            return `<tr><td><strong>${esc(q.query)}</strong></td><td>${badges}</td><td>${esc(q.intent)}</td><td>${esc(q.target_audience)}</td></tr>`;
+            const badges = (q.platforms || []).map(p => `<span class="badge badge-platform">${clean(p)}</span>`).join('');
+            return `<tr><td><strong>${clean(q.query)}</strong></td><td>${badges}</td><td>${clean(q.intent)}</td><td>${clean(q.target_audience)}</td></tr>`;
         }).join('');
 
-        document.getElementById('queriesCard').innerHTML = `
-            <h2>🔎 Section 2: Top 5 Target Search Queries</h2>
+        document.getElementById('queriesSection').innerHTML = `
+            <h2>2. Top 5 Target Search Queries</h2>
             <table>
-                <tr><th>Search Query</th><th>Platforms</th><th>Search Intent</th><th>Target Audience</th></tr>
-                ${queryRows}
+                <thead>
+                    <tr><th>Search Query</th><th>Platforms</th><th>Search Intent</th><th>Target Audience</th></tr>
+                </thead>
+                <tbody>${queryRows}</tbody>
             </table>
         `;
 
-        // SEO
+        // Section 3: SEO
         const seo = a.seo_improvements;
-        let secKw = (seo.secondary_keywords || []).map(k => `<span class="tag">${esc(k)}</span>`).join('');
-        let longKw = (seo.long_tail_keywords || []).map(k => `<span class="tag tag-purple">${esc(k)}</span>`).join('');
+        let secKw = (seo.secondary_keywords || []).map(k => `<span class="badge">${clean(k)}</span>`).join('');
+        let longKw = (seo.long_tail_keywords || []).map(k => `<span class="badge">${clean(k)}</span>`).join('');
         let suppRows = (seo.supporting_content || []).map(s => `
-            <tr><td><span class="tag tag-blue">${esc(s.content_type)}</span></td><td><strong>${esc(s.title)}</strong></td><td>${esc(s.target_keyword)}</td><td>${esc(s.purpose)}</td></tr>
+            <tr><td><span class="badge">${clean(s.content_type)}</span></td><td><strong>${clean(s.title)}</strong></td><td>${clean(s.target_keyword)}</td><td>${clean(s.purpose)}</td></tr>
         `).join('');
 
-        document.getElementById('seoCard').innerHTML = `
-            <h2>📈 Section 3: SEO Improvements</h2>
-            <div class="kv-block"><div class="kv-label">Recommended SEO Title</div><div class="kv-value">${esc(seo.recommended_title)}</div></div>
-            <div class="kv-block"><div class="kv-label">Recommended Meta Description</div><div class="kv-value">${esc(seo.meta_description)}</div></div>
-            <div style="margin-bottom:12px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Primary Keyword</span><span class="tag tag-green">${esc(seo.primary_keyword)}</span></div>
-            <div style="margin-bottom:12px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Secondary Keywords</span>${secKw}</div>
-            <div style="margin-bottom:12px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Long-Tail Keywords</span>${longKw}</div>
+        document.getElementById('seoSection').innerHTML = `
+            <h2>3. SEO Improvements</h2>
+            <div class="field-group">
+                <div class="field-label">Recommended Title</div>
+                <div class="field-val"><strong>${clean(seo.recommended_title)}</strong></div>
+            </div>
+            <div class="field-group">
+                <div class="field-label">Recommended Meta Description</div>
+                <div class="field-val">${clean(seo.meta_description)}</div>
+            </div>
+            <div class="field-group">
+                <div class="field-label">Primary Keyword</div>
+                <div class="field-val"><span class="badge badge-verified">${clean(seo.primary_keyword)}</span></div>
+            </div>
+            <div class="field-group">
+                <div class="field-label">Secondary Keywords</div>
+                <div class="field-val">${secKw}</div>
+            </div>
+            <div class="field-group">
+                <div class="field-label">Long-Tail Keywords</div>
+                <div class="field-val">${longKw}</div>
+            </div>
             ${suppRows ? `
-            <h3 style="font-size:14px;color:#94a3b8;margin-top:16px;margin-bottom:8px">Supporting Content Plan</h3>
-            <table>
-                <tr><th>Type</th><th>Title</th><th>Target Keyword</th><th>Purpose</th></tr>
-                ${suppRows}
-            </table>` : ''}
+                <h3>Suggested Supporting Content</h3>
+                <table>
+                    <thead><tr><th>Content Type</th><th>Proposed Title</th><th>Target Keyword</th><th>Purpose</th></tr></thead>
+                    <tbody>${suppRows}</tbody>
+                </table>
+            ` : ''}
         `;
 
-        // Services
+        // Section 4: Services
         let svcRows = (a.top_services || []).map(s => `
             <tr>
-                <td><strong>${esc(s.name)}</strong><br><span class="tag ${s.source==='website_content'?'tag-green':'tag-blue'}">${esc(s.source)}</span></td>
-                <td>${esc(s.description)}</td>
-                <td>${esc(s.target_industry)}</td>
-                <td>${esc(s.target_customer)}</td>
-                <td>${esc(s.main_benefit)}</td>
+                <td><strong>${clean(s.name)}</strong></td>
+                <td>${clean(s.description)}</td>
+                <td>${clean(s.target_industry)}</td>
+                <td>${clean(s.target_customer)}</td>
+                <td>${clean(s.main_benefit)}</td>
+                <td><span class="badge ${s.source==='website_content'?'badge-verified':''}">${clean(s.source)}</span></td>
             </tr>
         `).join('');
 
-        document.getElementById('servicesCard').innerHTML = `
-            <h2>⚙️ Section 4: Top 5 Services</h2>
+        document.getElementById('servicesSection').innerHTML = `
+            <h2>4. Top 5 Services</h2>
             <table>
-                <tr><th>Service Name</th><th>Description</th><th>Target Industry</th><th>Target Customer</th><th>Main Benefit</th></tr>
-                ${svcRows}
+                <thead>
+                    <tr><th>Service</th><th>Description</th><th>Target Industry</th><th>Customer</th><th>Main Benefit</th><th>Source</th></tr>
+                </thead>
+                <tbody>${svcRows}</tbody>
             </table>
         `;
 
-        // Audience
+        // Section 5: Target Audience
         const ta = a.target_audience;
-        let priChips = (ta.primary_audience || []).map(p => `<span class="tag tag-green">${esc(p)}</span>`).join('');
-        let indChips = (ta.industries || []).map(i => `<span class="tag tag-blue">${esc(i)}</span>`).join('');
-        let needChips = (ta.customer_needs || []).map(n => `<span class="tag tag-purple">${esc(n)}</span>`).join('');
+        let priChips = (ta.primary_audience || []).map(p => `<span class="badge badge-verified">${clean(p)}</span>`).join('');
+        let indChips = (ta.industries || []).map(i => `<span class="badge badge-platform">${clean(i)}</span>`).join('');
+        let needChips = (ta.customer_needs || []).map(n => `<span class="badge">${clean(n)}</span>`).join('');
         let segRows = (ta.recommended_segments || []).map(s => `
-            <tr><td><strong>${esc(s.audience)}</strong></td><td>${esc(s.business_type)}</td><td>${esc(s.requirement)}</td></tr>
+            <tr><td><strong>${clean(s.audience)}</strong></td><td>${clean(s.business_type)}</td><td>${clean(s.requirement)}</td></tr>
         `).join('');
 
-        document.getElementById('audienceCard').innerHTML = `
-            <h2>🎯 Section 5: Target Audience Identification</h2>
-            <div style="margin-bottom:10px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Primary Audience</span>${priChips}</div>
-            <div style="margin-bottom:10px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Target Industries</span>${indChips}</div>
-            <div style="margin-bottom:10px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Customer Needs</span>${needChips}</div>
-            <div style="margin-bottom:10px"><span style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px">Geographic Focus</span><span class="tag">${esc(ta.geographic_focus || 'Not specified')}</span></div>
+        document.getElementById('audienceSection').innerHTML = `
+            <h2>5. Target Audience Identification</h2>
+            <div class="field-group"><div class="field-label">Primary Audience</div><div class="field-val">${priChips}</div></div>
+            <div class="field-group"><div class="field-label">Industry Segments</div><div class="field-val">${indChips}</div></div>
+            <div class="field-group"><div class="field-label">Customer Needs</div><div class="field-val">${needChips}</div></div>
+            <div class="field-group"><div class="field-label">Geographic Focus</div><div class="field-val">${clean(ta.geographic_focus || 'Not specified')}</div></div>
             ${segRows ? `
-            <h3 style="font-size:14px;color:#94a3b8;margin-top:16px;margin-bottom:8px">Recommended Marketing Segments</h3>
-            <table>
-                <tr><th>Segment</th><th>Business Type</th><th>Requirement</th></tr>
-                ${segRows}
-            </table>` : ''}
+                <h3>Target Marketing Segments</h3>
+                <table>
+                    <thead><tr><th>Audience Segment</th><th>Business Type</th><th>Core Requirement</th></tr></thead>
+                    <tbody>${segRows}</tbody>
+                </table>
+            ` : ''}
         `;
 
-        // Metadata
+        // Footer stats
         const m = data.metadata;
-        document.getElementById('metaFooter').innerHTML = `
-            Model: <strong>${esc(m.llm_model)}</strong> · Tokens: ${m.usage.input_tokens} in / ${m.usage.output_tokens} out · Cost: $${m.usage.estimated_cost_usd} · Latency: ${(m.total_time_ms/1000).toFixed(1)}s · ${m.cached ? '⚡ Cached' : 'Fresh'}
+        document.getElementById('statsFooter').innerHTML = `
+            Processed by <code>${clean(m.llm_model)}</code> &middot; Tokens: ${m.usage.input_tokens} in / ${m.usage.output_tokens} out &middot; Cost: $${m.usage.estimated_cost_usd} &middot; Duration: ${(m.total_time_ms/1000).toFixed(2)}s &middot; ${m.cached ? 'Status: Cached' : 'Status: Fresh'}
         `;
 
-        results.style.display = 'block';
-        results.scrollIntoView({ behavior: 'smooth' });
+        output.style.display = 'block';
+        output.scrollIntoView({ behavior: 'smooth' });
     }
 </script>
 </body>
